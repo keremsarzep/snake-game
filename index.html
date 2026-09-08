@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <title>Yılan Oyunu</title>
+  <style>
+    body {
+      margin: 0;
+      background: #202124;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      font-family: 'Segoe UI', Arial, sans-serif;
+      color: #e8eaed;
+    }
+    #ust-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 16px;
+      background: #2b2c30;
+      padding: 10px 18px;
+      border-radius: 10px;
+      box-sizing: border-box;
+    }
+    #skor-kutusu {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: linear-gradient(135deg, #3867d6, #2c53b3);
+      padding: 8px 16px;
+      border-radius: 20px;
+      box-shadow: 0 2px 8px rgba(56, 103, 214, 0.4);
+    }
+    #skor-ikon {
+      font-size: 18px;
+    }
+    #skor-deger {
+      font-size: 18px;
+      font-weight: 700;
+      color: white;
+      min-width: 20px;
+      text-align: left;
+    }
+    #skor-etiket {
+      font-size: 11px;
+      color: rgba(255, 255, 255, 0.75);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    @keyframes skorZiplama {
+      0% { transform: scale(1); }
+      40% { transform: scale(1.35); }
+      100% { transform: scale(1); }
+    }
+    #skor-kutusu.ziplat {
+      animation: skorZiplama 0.3s ease;
+    }
+    #rekor-kutusu {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: linear-gradient(135deg, #f39c12, #d68910);
+      padding: 8px 16px;
+      border-radius: 20px;
+      box-shadow: 0 2px 8px rgba(243, 156, 18, 0.4);
+    }
+    #rekor-ikon {
+      font-size: 18px;
+    }
+    #rekor-deger {
+      font-size: 18px;
+      font-weight: 700;
+      color: white;
+      min-width: 20px;
+      text-align: left;
+    }
+    #rekor-etiket {
+      font-size: 11px;
+      color: rgba(255, 255, 255, 0.75);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    #renk-secici-alan {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .renk-secenegi {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      cursor: pointer;
+      border: 2px solid transparent;
+      transition: transform 0.1s ease;
+    }
+    .renk-secenegi:hover {
+      transform: scale(1.15);
+    }
+    .renk-secenegi.secili {
+      border-color: white;
+    }
+    .renk-secenegi.kilitli {
+      opacity: 0.35;
+      cursor: not-allowed;
+      pointer-events: none;
+    }
+    #boyut-secici {
+      background: #3a3b40;
+      color: #e8eaed;
+      border: none;
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-family: inherit;
+      cursor: pointer;
+    }
+    #boyut-secici:focus {
+      outline: 2px solid #3867d6;
+    }
+    #dil-secici-alan {
+      display: flex;
+      gap: 4px;
+    }
+    .dil-btn {
+      background: #3a3b40;
+      color: #e8eaed;
+      border: none;
+      padding: 6px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-family: inherit;
+      cursor: pointer;
+    }
+    .dil-btn.aktif {
+      background: #3867d6;
+      color: white;
+    }
+    canvas {
+      border-radius: 8px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+      display: block;
+    }
+    #oyun-kapsayici {
+      position: relative;
+    }
+    #bitis-katmani {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      background: rgba(0, 0, 0, 0.55);
+      border-radius: 8px;
+    }
+    #bitis-katmani.gizli {
+      display: none;
+    }
+    #bitis-yazisi {
+      color: white;
+      font-size: 22px;
+      margin: 0;
+    }
+    #yenidenBaslatBtn {
+      background: #3867d6;
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 6px;
+      font-size: 15px;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    #yenidenBaslatBtn:hover {
+      background: #2c53b3;
+    }
+  </style>
+</head>
+<body>
+  <div id="ust-bar">
+    <div id="skor-kutusu">
+      <span id="skor-ikon">🍎</span>
+      <div>
+        <div id="skor-etiket">Skor</div>
+        <div id="skor-deger">0</div>
+      </div>
+    </div>
+    <div id="rekor-kutusu">
+      <span id="rekor-ikon">🏆</span>
+      <div>
+        <div id="rekor-etiket">Rekor</div>
+        <div id="rekor-deger">0</div>
+      </div>
+    </div>
+    <div id="renk-secici-alan"></div>
+    <select id="boyut-secici">
+      <option value="15">Küçük</option>
+      <option value="20" selected>Orta</option>
+      <option value="25">Büyük</option>
+    </select>
+    <div id="dil-secici-alan"></div>
+  </div>
+
+  <div id="oyun-kapsayici">
+    <canvas id="oyunAlani"></canvas>
+    <div id="bitis-katmani" class="gizli">
+      <p id="bitis-yazisi">Oyun Bitti!</p>
+      <button id="yenidenBaslatBtn">Yeniden Başlat</button>
+    </div>
+  </div>
+
+  <script src="oyun.js"></script>
+</body>
+</html>
